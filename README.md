@@ -29,8 +29,32 @@ Uma aplicação web leve, feita só com tecnologias **open source**, que roda em
 - 🚫 **Bloqueio de duplicidade**: o servidor recusa a retirada de um rádio que já está em uso
 - 🌐 Funciona na **rede local**, sem banco de dados externo (dados em `dados.json`)
 
-<!-- Adicione prints em docs/ e referencie aqui:
-![Formulário](docs/formulario.png) ![Painel](docs/painel.png) -->
+## 🖥️ Demonstração do sistema
+
+### 📱 Retirada do rádio
+Formulário acessado pelo celular através do QR Code, permitindo registrar a retirada de um rádio.
+
+![Retirada do Rádio](docs/retirada-radio.png)
+
+### ↩️ Devolução
+Interface para localizar um rádio em uso e registrar sua devolução.
+
+![Devolução](docs/devolucao.png)
+
+### 🔐 Login do CPD
+Tela de acesso ao painel administrativo.
+
+![Login CPD](docs/login-cpd.png)
+
+### 📊 Dashboard do CPD
+Painel de acompanhamento das retiradas e devoluções, com indicadores, filtros e busca de registros.
+
+![Dashboard CPD](docs/dashboard-cpd.png)
+
+### 📷 QR Code de acesso
+QR Code utilizado para acessar diretamente o formulário de retirada e devolução pelo celular.
+
+![QR Code de acesso](docs/qrcode-acesso.png)
 
 ## 🧰 Stack
 

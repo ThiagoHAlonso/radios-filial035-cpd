@@ -49,7 +49,7 @@ Tela de acesso ao painel administrativo.
 ### 📊 Dashboard do CPD
 Painel de acompanhamento das retiradas e devoluções, com indicadores, filtros e busca de registros.
 
-![Dashboard CPD](docs/dashboard-cpd.png)
+![Dashboard CPD](docs/dashboard.png)
 
 ### 📷 QR Code de acesso
 QR Code utilizado para acessar diretamente o formulário de retirada e devolução pelo celular.

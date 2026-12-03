@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Code – Rádios Filial 035</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header><div class="header-badge">FILIAL 035 · OPERAÇÃO</div><h1>📻 QR Code dos Rádios</h1><p>Imprima e cole na porta do CPD</p></header>
+
+<div class="card qr">
+  <div class="url-box" id="url-display">Gerando…</div>
+  <div id="qr-wrap"></div>
+  <div class="no-print">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    <button class="btn btn-outline" onclick="copiarUrl()">📋 Copiar Link</button>
+  </div>
+  <div class="instruct">
+    <h3>Como funciona:</h3>
+    <div class="step"><div class="step-num">1</div><span>Cole este QR na porta ou balcão do CPD.</span></div>
+    <div class="step"><div class="step-num">2</div><span>Encarregado escaneia com a câmera do celular.</span></div>
+    <div class="step"><div class="step-num">3</div><span>Preenche nome, setor e número do rádio.</span></div>
+    <div class="step"><div class="step-num">4</div><span>Na devolução, escaneia de novo e confirma.</span></div>
+    <div class="step"><div class="step-num">5</div><span>CPD acessa <strong>/painel.html</strong> para ver tudo em tempo real.</span></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  const url = window.location.origin + '/';
+  document.getElementById('url-display').textContent = url;
+  new QRCode(document.getElementById('qr-wrap'), {
+    text: url, width: 220, height: 220,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  function copiarUrl() {
+    navigator.clipboard.writeText(url).then(() => alert('Link copiado!'));
+  }
+</script>
+</body>
+</html>

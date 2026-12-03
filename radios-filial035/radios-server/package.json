@@ -1,0 +1,12 @@
+{
+  "name": "radios-filial035",
+  "version": "1.0.0",
+  "description": "Controle de retirada e devolução de rádios walk-talk",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

@@ -1,0 +1,132 @@
+# 📻 Sistema de Controle de Rádios – Filial 035
+# GUIA DE INSTALAÇÃO – WINDOWS
+
+================================================================
+  PASSO 1 – INSTALAR O NODE.JS
+================================================================
+
+1. Acesse: https://nodejs.org
+2. Baixe a versão "LTS" (botão verde)
+3. Execute o instalador e clique em "Next" até finalizar
+4. Reinicie o computador após instalar
+
+Para verificar se instalou certo, abra o "Prompt de Comando" e digite:
+   node --version
+(deve aparecer algo como: v20.x.x)
+
+
+================================================================
+  PASSO 2 – CONFIGURAR O PROJETO
+================================================================
+
+1. Copie a pasta "radios-server" para C:\radios-server
+   (ou qualquer lugar fácil de achar)
+
+2. Abra o "Prompt de Comando" como Administrador
+   (botão direito no menu Iniciar > "Prompt de Comando (Admin)")
+
+3. Navegue até a pasta:
+   cd C:\radios-server
+
+4. Instale as dependências:
+   npm install
+
+(aguarde baixar, leva 1 minuto)
+
+
+================================================================
+  PASSO 3 – DESCOBRIR O IP DO COMPUTADOR
+================================================================
+
+No Prompt de Comando, digite:
+   ipconfig
+
+Procure por "Endereço IPv4" em "Adaptador Ethernet" ou "Wi-Fi".
+Exemplo: 192.168.1.105
+
+⚠️  ANOTE ESSE IP – você vai usar para acessar pelo celular.
+
+
+================================================================
+  PASSO 4 – INICIAR O SERVIDOR
+================================================================
+
+Na pasta do projeto, execute:
+   node server.js
+
+Vai aparecer:
+  ╔══════════════════════════════════════╗
+  ║   SERVIDOR DE RÁDIOS - FILIAL 035   ║
+  ╚══════════════════════════════════════╝
+
+Deixe essa janela aberta enquanto usar o sistema.
+
+
+================================================================
+  PASSO 5 – ACESSAR O SISTEMA
+================================================================
+
+┌─────────────────────────────────────────────────────────┐
+│  ENCARREGADOS (pelo celular na rede da loja):           │
+│  http://[SEU-IP]:3000                                   │
+│  Exemplo: http://192.168.1.105:3000                     │
+│                                                         │
+│  PAINEL CPD (no computador ou celular):                 │
+│  http://[SEU-IP]:3000/painel.html                       │
+│  Senha padrão: cpd035                                   │
+│                                                         │
+│  GERAR QR CODE para imprimir:                           │
+│  http://[SEU-IP]:3000/qrcode.html                       │
+└─────────────────────────────────────────────────────────┘
+
+⚠️  IMPORTANTE: Todos os dispositivos precisam estar
+    conectados na mesma rede Wi-Fi da loja!
+
+
+================================================================
+  PASSO 6 – INICIAR AUTOMATICAMENTE COM O WINDOWS (opcional)
+================================================================
+
+Para o servidor iniciar sozinho quando o PC ligar:
+
+1. Crie um arquivo "iniciar-radios.bat" com o conteúdo:
+   cd C:\radios-server
+   node server.js
+
+2. Pressione Win+R, digite: shell:startup
+3. Copie o arquivo .bat para essa pasta
+
+
+================================================================
+  ALTERAR A SENHA DO PAINEL CPD
+================================================================
+
+Abra o arquivo: public\painel.html
+Procure a linha:   const SENHA_CPD = 'cpd035';
+Troque 'cpd035' pela senha que quiser e salve.
+
+
+================================================================
+  DADOS SALVOS
+================================================================
+
+Todos os registros ficam no arquivo: dados.json
+Este arquivo é criado automaticamente na primeira execução.
+Faça backup deste arquivo periodicamente se necessário.
+
+
+================================================================
+  SUPORTE / PROBLEMAS COMUNS
+================================================================
+
+PROBLEMA: "node não é reconhecido como comando"
+SOLUÇÃO:  Reinstale o Node.js e reinicie o computador.
+
+PROBLEMA: Celular não consegue acessar o endereço
+SOLUÇÃO:  Verifique se celular e computador estão na mesma
+          rede Wi-Fi. Verifique o IP com "ipconfig".
+
+PROBLEMA: Porta 3000 bloqueada
+SOLUÇÃO:  No firewall do Windows, libere a porta 3000:
+          Painel de Controle > Firewall > Regras de Entrada
+          > Nova Regra > Porta > TCP > 3000 > Permitir.

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel CPD – Rádios 035</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">🔐</div>
+    <h2>ACESSO CPD</h2>
+    <p>Digite a senha para acessar o painel de controle</p>
+    <p class="login-err" id="login-err">Senha incorreta.</p>
+    <input type="password" id="senha-input" placeholder="••••••" onkeydown="if(event.key==='Enter') entrar()">
+    <button class="btn btn-primary" onclick="entrar()">ENTRAR</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app-screen">
+  <header>
+    <div class="header-left">
+      <h1>📋 PAINEL CPD</h1>
+      <p>Controle de Rádios · Filial 035</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="refresh-btn" onclick="carregar()">🔄 Atualizar</button>
+      <button class="btn-logout" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats" id="stats-bar"></div>
+
+    <div class="toolbar">
+      <button class="filter-chip active" onclick="setFilter('todos', this)">Todos</button>
+      <button class="filter-chip" onclick="setFilter('retirado', this)">Em uso</button>
+      <button class="filter-chip" onclick="setFilter('devolvido', this)">Devolvidos</button>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="search" type="text" placeholder="Buscar nome, setor ou rádio…" oninput="renderTabela()">
+      </div>
+    </div>
+
+    <div class="section-actions">
+      <button class="btn btn-danger" onclick="limparTudo()">🗑️ Limpar todos</button>
+    </div>
+
+    <!-- Tabela desktop -->
+    <div class="table-wrap">
+      <table id="tabela">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Setor</th>
+            <th>Rádio</th>
+            <th>Bateria</th>
+            <th>Retirada</th>
+            <th>Devolução</th>
+            <th>Obs.</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Cards mobile -->
+    <div class="card-list" id="card-list"></div>
+
+    <div class="empty" id="empty" style="display:none;">
+      <div class="empty-icon">📭</div>
+      <p>Nenhum registro encontrado.</p>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ── SENHA (troque aqui para a senha que quiser)
+const SENHA_CPD = 'cpd035';
+
+let todosRegistros = [];
+let filtroAtual = 'todos';
+
+// ── LOGIN
+function entrar() {
+  const senha = document.getElementById('senha-input').value;
+  if (senha === SENHA_CPD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    carregar();
+    setInterval(carregar, 30000); // atualiza a cada 30s automaticamente
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+    document.getElementById('senha-input').value = '';
+  }
+}
+
+function sair() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('senha-input').value = '';
+}
+
+// ── DATA
+async function carregar() {
+  try {
+    const res = await fetch('/api/registros');
+    todosRegistros = await res.json();
+    renderTabela();
+  } catch (e) {
+    toast('Erro ao carregar dados do servidor.', 'error');
+  }
+}
+
+function setFilter(modo, el) {
+  filtroAtual = modo;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTabela();
+}
+
+function renderTabela() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
+
+  let dados = [...todosRegistros];
+  if (filtroAtual === 'retirado') dados = dados.filter(r => r.status === 'retirado');
+  if (filtroAtual === 'devolvido') dados = dados.filter(r => r.status === 'devolvido');
+  dados = dados.filter(r =>
+    r.nome.toLowerCase().includes(q) ||
+    r.setor.toLowerCase().includes(q) ||
+    r.radio.toString().includes(q)
+  );
+  dados.sort((a, b) => b.id - a.id);
+
+  // stats
+  const total = todosRegistros.length;
+  const emUso = todosRegistros.filter(r => r.status === 'retirado').length;
+  const devol = todosRegistros.filter(r => r.status === 'devolvido').length;
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat"><div class="stat-num">${total}</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-num red">${emUso}</div><div class="stat-label">Em uso</div></div>
+    <div class="stat"><div class="stat-num green">${devol}</div><div class="stat-label">Devolvidos</div></div>
+  `;
+
+  const empty = document.getElementById('empty');
+  if (!dados.length) { empty.style.display = 'block'; } else { empty.style.display = 'none'; }
+
+  // tabela
+  document.getElementById('tbody').innerHTML = dados.map(r => `
+    <tr>
+      <td class="td-name">${esc(r.nome)}</td>
+      <td>${esc(r.setor)}</td>
+      <td><strong>${esc(r.radio)}</strong></td>
+      <td>${esc(r.bateria)}</td>
+      <td class="td-muted">${fmtDate(r.dataRetirada)}</td>
+      <td class="td-muted">${r.dataDevolucao ? fmtDate(r.dataDevolucao) : '-'}</td>
+      <td class="td-muted">${esc([r.obs, r.obsDevol].filter(Boolean).join(' / ')) || '-'}</td>
+      <td>${r.status === 'retirado' ? '<span class="chip chip-out">EM USO</span>' : '<span class="chip chip-in">DEVOLVIDO</span>'}</td>
+      <td>
+        <button class="btn btn-danger btn-icon" onclick="excluir(${r.id})" title="Excluir">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // cards mobile
+  document.getElementById('card-list').innerHTML = dados.map(r => `
+    <div class="record">
+      <div class="record-header">
+        <div>
+          <div class="record-name">${esc(r.nome)}</div>
+          <div class="record-meta">
+            <span>🏢 ${esc(r.setor)}</span>
+            <span>📻 Rádio ${esc(r.radio)}</span>
+            <span>🔋 Bat. ${esc(r.bateria)}</span>
+          </div>
+          <div class="record-meta">
+            <span>⬆️ ${fmtDate(r.dataRetirada)}</span>
+            ${r.dataDevolucao ? `<span>⬇️ ${fmtDate(r.dataDevolucao)}</span>` : ''}
+          </div>
+          ${r.obs ? `<div class="record-meta"><span>📝 ${esc(r.obs)}</span></div>` : ''}
+        </div>
+        ${r.status === 'retirado' ? '<span class="chip chip-out">EM USO</span>' : '<span class="chip chip-in">DEVOLVIDO</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function excluir(id) {
+  if (!confirm('Excluir este registro?')) return;
+  await fetch(`/api/registro/${id}`, { method: 'DELETE' });
+  await carregar();
+  toast('Registro excluído.');
+}
+
+async function limparTudo() {
+  if (!confirm('Excluir TODOS os registros? Ação irreversível.')) return;
+  await fetch('/api/registros', { method: 'DELETE' });
+  await carregar();
+  toast('Todos os registros foram apagados.');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+}
+
+function toast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type === 'error' ? 'error show' : 'show';
+  setTimeout(() => t.className = '', 2800);
+}
+</script>
+</body>
+</html>
